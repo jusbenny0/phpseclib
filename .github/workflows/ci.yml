@@ -185,3 +185,4 @@ jobs:
                     -   { php-version: '8.2', phpunit: '^11.5', paratest: '^7.8.5' }
                     -   { php-version: '8.3', phpunit: '^11.5', paratest: '^7.8.5' }
                     -   { php-version: '8.4', phpunit: '^12.5', paratest: '^7.16' }
+# fork CI run
