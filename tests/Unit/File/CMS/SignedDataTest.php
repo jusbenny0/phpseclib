@@ -239,6 +239,33 @@ ybcPA9iklr0wAwYBAAMBAA==
         $this->assertEquals($expected, $cms->getSigners()[0]['sid']['subjectKeyIdentifier']);
     }
 
+    public function testValidateSignatureWithSubjectKeyID(): void
+    {
+        [$private, $x509] = self::createSigningKey();
+        $x509->setSubjectKeyIdentifier('zzz');
+        $private->sign($x509);
+
+        $cms = new SignedData('hello, world!');
+        $private->sign($cms->addSigner($x509, CMS::KEY_ID));
+
+        $cms = CMS::load("$cms");
+        $signer = $cms->getSigners()[0];
+        $this->assertNotNull($signer->getCertificate());
+        $this->assertTrue($signer->validateSignature(false));
+        $this->assertNotNull($cms->findSigner($x509));
+
+        // same key and DN but a different key identifier
+        $x509->setSubjectKeyIdentifier('yyy');
+        $private->sign($x509);
+        $this->assertNull($cms->findSigner($x509));
+
+        $cms = new SignedData('hello, world!');
+        $x509->setSubjectKeyIdentifier('zzz');
+        $private->sign($x509);
+        EC::createKey('nistp256')->sign($cms->addSigner($x509, CMS::KEY_ID));
+        $this->assertFalse(CMS::load("$cms")->getSigners()[0]->validateSignature(false));
+    }
+
     public function testUnknownSignedAttrAddition(): void
     {
         $cms = new SignedData('hello, world!');

@@ -889,6 +889,21 @@ NRJ4ZFvOV5PmDp13GP+LD5MPnjUO4VSv/cQ=
         $this->assertTrue($cert->isIssuerOf($cert));
     }
 
+    public function testIsIssuerOfSubjectKeyIdentifier(): void
+    {
+        $cert = new X509(EC::createKey('ed25519')->getPublicKey());
+        $cert->setExtension('id-ce-keyUsage', ['digitalSignature']);
+        $subject = ['subjectKeyIdentifier' => new OctetString('zzz')];
+        $this->assertFalse($cert->isIssuerOf($subject, ['digitalSignature']));
+
+        $cert->setSubjectKeyIdentifier('zzz');
+        $this->assertTrue($cert->isIssuerOf($subject, ['digitalSignature']));
+        $this->assertFalse($cert->isIssuerOf($subject, ['keyEncipherment']));
+
+        $cert->setSubjectKeyIdentifier('yyy');
+        $this->assertFalse($cert->isIssuerOf($subject, ['digitalSignature']));
+    }
+
     public function testAuthorityInfoAccessIssuerMustBeCA(): void
     {
         // a CA intermediate fetched through AIA can issue the leaf, but a non-CA one, keyCertSign
